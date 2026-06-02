@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bloom — ניהול סטודיו פילאטיס</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+:root {
+  --p50:#FFF5F7;--p100:#FFE8EE;--p200:#FFCCD8;--p300:#F9A8BE;
+  --p400:#ED7096;--p500:#D44C76;--p600:#A83059;--p700:#7A1C3E;
+  --bg:#FFFBFC;--s1:#FFF5F7;--warm:#F7EEF2;
+  --border:rgba(212,76,118,.1);--border2:rgba(212,76,118,.2);
+  --text:#2D1A24;--text2:#7A5869;--text3:#B89AAA;
+  --ok:#4A9068;--ok-bg:#EDF6F0;
+  --warn:#9C6B28;--warn-bg:#FBF3E4;
+  --err:#B03050;--err-bg:#FDEEF2;
+  --info:#3A5FA8;--info-bg:#EEF2FB;
+  --r:14px;--rl:20px;--sb:224px;--font:'Plus Jakarta Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;line-height:1.55;display:flex;min-height:100vh}
+
+/* ── Sidebar ── */
+aside{width:var(--sb);background:var(--p50);border-left:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;right:0;height:100vh;z-index:100}
+.logo-area{padding:20px 18px 14px;border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:9px}
+.logo-mark{width:32px;height:32px;border-radius:10px;background:var(--p400);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;flex-shrink:0}
+.logo-name{font-size:17px;font-weight:700;color:var(--text);letter-spacing:-.3px}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:1px;font-weight:400}
+
+/* Studio switcher */
+.studio-sw{margin-top:10px;border:1.5px solid var(--border2);border-radius:var(--r);padding:8px 11px;cursor:pointer;background:#fff;transition:all .15s;position:relative}
+.studio-sw:hover{border-color:var(--p300)}
+.sw-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:3px}
+.sw-name{font-size:13px;font-weight:600;color:var(--p600);display:flex;align-items:center;justify-content:space-between}
+.sw-count{font-size:10px;color:var(--text3);margin-top:1px;font-weight:400}
+
+/* Studio dropdown */
+.studio-drop{position:absolute;top:calc(100% + 6px);right:0;left:0;background:#fff;border:1.5px solid var(--border2);border-radius:var(--r);z-index:200;box-shadow:0 4px 16px rgba(212,76,118,.1);display:none}
+.studio-drop.open{display:block}
+.studio-drop-item{padding:9px 12px;cursor:pointer;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px;transition:background .12s;border-bottom:1px solid var(--border)}
+.studio-drop-item:last-child{border-bottom:none}
+.studio-drop-item:hover{background:var(--p50)}
+.studio-drop-item.active{color:var(--p600)}
+.studio-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+nav{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:1px;overflow-y:auto}
+.nav-label{font-size:10px;color:var(--text3);letter-spacing:.1em;text-transform:uppercase;padding:10px 10px 4px;font-weight:600}
+.nav-btn{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:var(--r);border:none;background:transparent;width:100%;text-align:right;font-family:var(--font);font-size:13px;color:var(--text2);cursor:pointer;transition:all .15s;font-weight:400;position:relative}
+.nav-btn:hover{background:var(--p100);color:var(--text)}
+.nav-btn.active{background:#fff;color:var(--p600);font-weight:600;box-shadow:0 1px 6px rgba(212,76,118,.13)}
+.nav-btn i{font-size:16px}
+.nbadge{margin-right:auto;font-size:10px;font-weight:700;background:var(--err);color:#fff;border-radius:99px;padding:1px 7px;min-width:18px;text-align:center}
+.nbadge.soft{background:var(--p200);color:var(--p700)}
+
+.foot{padding:12px 16px 18px;border-top:1px solid var(--border)}
+.user-row{display:flex;align-items:center;gap:9px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--p200);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--p700);flex-shrink:0}
+.un{font-size:13px;font-weight:600}
+.ur{font-size:11px;color:var(--text3)}
+
+/* ── Main ── */
+main{margin-right:var(--sb);flex:1;min-height:100vh}
+.topbar{background:rgba(255,251,252,.92);border-bottom:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;backdrop-filter:blur(10px)}
+.page-title{font-size:19px;font-weight:700;letter-spacing:-.3px}
+.page-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.topbar-r{display:flex;gap:8px;align-items:center}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:99px;border:1.5px solid var(--border2);background:#fff;color:var(--text2);font-size:12px;font-family:var(--font);cursor:pointer;transition:all .15s;font-weight:600}
+.btn:hover{background:var(--p50);border-color:var(--p300);color:var(--text)}
+.btn-primary{background:var(--p500);color:#fff;border-color:var(--p500)}
+.btn-primary:hover{background:var(--p600);border-color:var(--p600);color:#fff}
+.btn-sm{padding:5px 12px;font-size:11px}
+.btn-ghost{border-color:transparent;background:transparent}
+.btn-ghost:hover{background:var(--p50);border-color:transparent}
+.btn-danger{background:var(--err-bg);color:var(--err);border-color:transparent}
+.btn-danger:hover{background:#fca5a5}
+
+/* ── Layout ── */
+.content{padding:22px 24px}
+.page{display:none}
+.page.active{display:block}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+
+/* ── Cards ── */
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--rl);overflow:hidden;margin-bottom:14px}
+.card-hd{padding:14px 20px 11px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px;letter-spacing:-.2px}
+.card-title i{color:var(--p400);font-size:16px}
+
+/* ── Metrics ── */
+.metric{background:#fff;border:1px solid var(--border);border-radius:var(--rl);padding:16px 18px}
+.mic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:10px}
+.mval{font-size:26px;font-weight:700;letter-spacing:-.5px;line-height:1}
+.mlbl{font-size:11px;color:var(--text3);margin-top:4px;font-weight:500}
+.msub{font-size:11px;margin-top:2px;font-weight:600}
+.c-ok{color:var(--ok)}.c-warn{color:var(--warn)}.c-err{color:var(--err)}.c-pink{color:var(--p500)}
+
+/* ── Rows ── */
+.row{display:flex;align-items:center;gap:11px;padding:11px 20px;border-bottom:1px solid var(--border);transition:background .12s}
+.row:last-child{border-bottom:none}
+.row:hover{background:var(--p50)}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;padding:3px 9px;border-radius:99px;font-weight:700;white-space:nowrap}
+.bg-ok{background:var(--ok-bg);color:var(--ok)}
+.bg-warn{background:var(--warn-bg);color:var(--warn)}
+.bg-err{background:var(--err-bg);color:var(--err)}
+.bg-info{background:var(--info-bg);color:var(--info)}
+.bg-pink{background:var(--p100);color:var(--p600)}
+.bg-muted{background:var(--warm);color:var(--text2)}
+
+/* ── Alert rows ── */
+.al{display:flex;align-items:flex-start;gap:11px;padding:12px 20px;border-bottom:1px solid var(--border)}
+.al:last-child{border-bottom:none}
+.al-ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.al-title{font-size:13px;font-weight:600}
+.al-sub{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ── Fill bar ── */
+.bw{width:48px;height:4px;background:var(--p100);border-radius:2px;overflow:hidden}
+.bf{height:100%;border-radius:2px}
+
+/* ── Data table ── */
+.dt{width:100%;border-collapse:collapse}
+.dt th{text-align:right;padding:9px 18px;font-size:10px;color:var(--text3);font-weight:700;border-bottom:1px solid var(--border);letter-spacing:.07em;text-transform:uppercase}
+.dt td{padding:0;border-bottom:1px solid var(--border)}
+.dt td .c{padding:10px 18px;font-size:13px}
+.dt tr:last-child td{border-bottom:none}
+.dt tr:hover td .c{background:var(--p50)}
+
+/* ── Week calendar ── */
+.wk-wrap{background:#fff}
+.wk-head{display:grid;grid-template-columns:50px repeat(6,1fr);border-bottom:1px solid var(--border)}
+.wh{padding:9px 6px;text-align:center;border-left:1px solid var(--border)}
+.wh:first-child{border-left:none}
+.wh-n{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.wh-d{font-size:19px;font-weight:700;letter-spacing:-.5px;margin-top:1px}
+.wh-d.today{background:var(--p500);color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;margin:2px auto 0;font-size:15px}
+.wk-row{display:grid;grid-template-columns:50px repeat(6,1fr)}
+.wt{font-size:9px;color:var(--text3);padding:7px 4px 0 0;text-align:left;border-right:1px solid var(--border);border-top:1px solid var(--border);font-weight:700}
+.wc{border-left:1px solid var(--border);border-top:1px solid var(--border);min-height:56px;padding:3px}
+.ev{border-radius:8px;padding:4px 7px;cursor:pointer;transition:opacity .12s;border-right:3px solid;margin-bottom:2px}
+.ev:hover{opacity:.82}
+.ev-n{font-size:11px;font-weight:700}
+.ev-m{font-size:10px;opacity:.7;margin-top:1px}
+
+/* ── Studios page ── */
+.studio-card{background:#fff;border:1px solid var(--border);border-radius:var(--rl);padding:18px 20px;position:relative;transition:box-shadow .15s}
+.studio-card:hover{box-shadow:0 2px 16px rgba(212,76,118,.1)}
+.studio-color-bar{height:4px;border-radius:2px;margin-bottom:14px}
+.studio-stat{font-size:22px;font-weight:700;color:var(--text);letter-spacing:-.5px}
+.studio-stat-lbl{font-size:10px;color:var(--text3);font-weight:600;margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
+
+/* ── Form ── */
+.form-sec{background:#fff;border:1px solid var(--border);border-radius:var(--rl);padding:20px 22px;margin-bottom:14px}
+.form-title{font-size:14px;font-weight:700;letter-spacing:-.2px;margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.form-title i{color:var(--p400)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.flbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;font-weight:700;margin-bottom:5px;display:block}
+.fin{width:100%;padding:9px 13px;border:1.5px solid var(--border2);border-radius:99px;font-family:var(--font);font-size:13px;color:var(--text);background:var(--p50);outline:none;transition:all .15s;font-weight:500}
+.fin:focus{border-color:var(--p400);background:#fff;box-shadow:0 0 0 3px rgba(212,76,118,.1)}
+textarea.fin{border-radius:12px;resize:vertical}
+select.fin{cursor:pointer;appearance:none}
+
+/* ── Modal ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(45,26,36,.3);backdrop-filter:blur(3px);z-index:300;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:var(--rl);padding:26px;width:480px;max-width:96vw;border:1px solid var(--border)}
+.modal-title{font-size:16px;font-weight:700;letter-spacing:-.3px;margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.modal-title i{color:var(--p400)}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:18px;padding-top:14px;border-top:1px solid var(--border)}
+
+/* ── Toggle ── */
+.tog{position:relative;width:38px;height:21px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0;position:absolute}
+.tog-sl{position:absolute;inset:0;background:var(--border2);border-radius:99px;cursor:pointer;transition:.2s}
+.tog-sl:before{content:'';position:absolute;width:15px;height:15px;right:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.tog input:checked+.tog-sl{background:var(--p500)}
+.tog input:checked+.tog-sl:before{transform:translateX(-17px)}
+
+/* ── Search ── */
+.sw{display:flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--border2);border-radius:99px;padding:6px 13px}
+.sw input{border:none;outline:none;font-family:var(--font);font-size:13px;color:var(--text);background:transparent;width:150px;font-weight:500}
+.sw i{color:var(--text3);font-size:14px}
+
+/* ── Toast ── */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(70px);background:var(--text);color:#fff;padding:10px 20px;border-radius:99px;font-size:12px;font-weight:600;transition:transform .25s;z-index:999;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ── Teacher hero ── */
+.t-hero{background:linear-gradient(135deg,var(--p100),var(--p50));padding:20px 22px 16px;border-bottom:1px solid var(--border)}
+.stat-p{text-align:center;background:rgba(255,255,255,.75);border-radius:var(--r);padding:10px 14px}
+.sp-val{font-size:20px;font-weight:700;color:var(--p600);letter-spacing:-.5px}
+.sp-lbl{font-size:10px;color:var(--text3);margin-top:2px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+
+/* ── Membership opts ── */
+.mem-opt{border:1.5px solid var(--border2);border-radius:var(--rl);padding:12px 15px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.mem-opt:hover{border-color:var(--p300);background:var(--p50)}
+.mem-opt.sel{border-color:var(--p500);background:var(--p50)}
+.mrad{width:18px;height:18px;border-radius:50%;border:2px solid var(--border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.mem-opt.sel .mrad{border-color:var(--p500);background:var(--p500)}
+.mem-opt.sel .mrad::after{content:'';width:6px;height:6px;background:#fff;border-radius:50%}
+
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.page.active>*{animation:fu .26s ease both}
+.page.active>*:nth-child(2){animation-delay:.05s}
+.page.active>*:nth-child(3){animation-delay:.1s}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ SIDEBAR ═══════════════════════════ -->
+<aside>
+  <div class="logo-area">
+    <div class="logo">
+      <div class="logo-mark"><i class="ti ti-flower" aria-hidden="true"></i></div>
+      <div><div class="logo-name">Bloom</div><div class="logo-sub">ניהול סטודיו פילאטיס</div></div>
+    </div>
+    <div class="studio-sw" onclick="toggleDrop()" id="studio-sw">
+      <div class="sw-label">סטודיו פעיל</div>
+      <div class="sw-name" id="sw-name-el">
+        <span id="sw-cur">סטודיו תל אביב</span>
+        <i class="ti ti-chevron-down" style="font-size:12px" aria-hidden="true"></i>
+      </div>
+      <div class="sw-count" id="sw-count">3 מורות · 87 תלמידות</div>
+      <div class="studio-drop" id="studio-drop"></div>
+    </div>
+  </div>
+
+  <nav>
+    <button class="nav-btn active" onclick="go('dashboard',this)"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> דשבורד</button>
+    <button class="nav-btn" onclick="go('schedule',this)"><i class="ti ti-calendar-week" aria-hidden="true"></i> לוח שיעורים</button>
+    <button class="nav-btn" onclick="go('students',this)"><i class="ti ti-users" aria-hidden="true"></i> תלמידות<span class="nbadge" id="nb-students">0</span></button>
+    <button class="nav-btn" onclick="go('teachers',this)"><i class="ti ti-school" aria-hidden="true"></i> מורות<span class="nbadge soft" id="nb-teachers">0</span></button>
+    <button class="nav-btn" onclick="go('register',this)"><i class="ti ti-user-plus" aria-hidden="true"></i> הרשמה חדשה</button>
+    <div class="nav-label">ניהול</div>
+    <button class="nav-btn" onclick="go('studios',this)"><i class="ti ti-building" aria-hidden="true"></i> סטודיואים<span class="nbadge soft" id="nb-studios">0</span></button>
+    <button class="nav-btn" onclick="go('memberships',this)"><i class="ti ti-id-badge" aria-hidden="true"></i> מנויים<span class="nbadge soft" id="nb-memberships">0</span></button>
+    <button class="nav-btn" onclick="go('classtypes',this)"><i class="ti ti-yoga" aria-hidden="true"></i> סוגי שיעורים<span class="nbadge soft" id="nb-classes">0</span></button>
+  </nav>
+
+  <div class="foot">
+    <div class="user-row">
+      <div class="av">ר.כ</div>
+      <div><div class="un">רחל כהן</div><div class="ur">בעלת הסטודיו</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════════════════ MAIN ═══════════════════════════ -->
+<main>
+
+<!-- ── DASHBOARD ── -->
+<div id="page-dashboard" class="page active">
+  <div class="topbar">
+    <div><div class="page-title" id="dash-title">דשבורד — סטודיו תל אביב</div><div class="page-sub" id="dash-date">יום שלישי · 3 ביוני 2025</div></div>
+    <div class="topbar-r">
+      <button class="btn btn-primary btn-sm" onclick="go('register',document.querySelector('.nav-btn:nth-child(5)'))"><i class="ti ti-plus" aria-hidden="true"></i> תלמידה חדשה</button>
+    </div>
+  </div>
+  <div class="content">
+    <div class="g4" id="dash-metrics"></div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="ti ti-calendar-today" aria-hidden="true"></i> שיעורים היום</div><button class="btn btn-sm btn-ghost" onclick="go('schedule',document.querySelector('.nav-btn:nth-child(2)'))">לוח מלא</button></div>
+        <div id="dash-today"></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="ti ti-bell" aria-hidden="true"></i> התראות</div><span class="badge bg-err" id="alert-count">0</span></div>
+        <div id="dash-alerts"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title"><i class="ti ti-school" aria-hidden="true"></i> מורות בסטודיו</div><button class="btn btn-sm btn-ghost" onclick="go('teachers',document.querySelector('.nav-btn:nth-child(4)'))">מסך מורה</button></div>
+      <div id="dash-teachers" style="display:grid;grid-template-columns:repeat(3,1fr)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── STUDIOS ── -->
+<div id="page-studios" class="page">
+  <div class="topbar">
+    <div><div class="page-title">סטודיואים</div><div class="page-sub">ניהול וחיבור נתונים</div></div>
+    <div class="topbar-r"><button class="btn btn-primary btn-sm" onclick="openStudioModal()"><i class="ti ti-plus" aria-hidden="true"></i> סטודיו חדש</button></div>
+  </div>
+  <div class="content">
+    <div class="g3" id="studios-grid"></div>
+    <div class="card">
+      <div class="card-hd"><div class="card-title"><i class="ti ti-link" aria-hidden="true"></i> שיוך מורות לסטודיו</div></div>
+      <div id="teacher-assign"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SCHEDULE ── -->
+<div id="page-schedule" class="page">
+  <div class="topbar">
+    <div><div class="page-title">לוח שיעורים</div><div class="page-sub" id="sched-sub">2–7 ביוני 2025</div></div>
+    <div class="topbar-r">
+      <button class="btn btn-sm btn-ghost"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+      <button class="btn btn-sm btn-ghost"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+      <button class="btn btn-primary btn-sm"><i class="ti ti-plus" aria-hidden="true"></i> שיעור חדש</button>
+    </div>
+  </div>
+  <div class="content" style="padding:0">
+    <div class="wk-wrap">
+      <div class="wk-head">
+        <div class="wh"></div>
+        <div class="wh"><div class="wh-n">ב׳</div><div class="wh-d">2</div></div>
+        <div class="wh"><div class="wh-n">ג׳</div><div class="wh-d today">3</div></div>
+        <div class="wh"><div class="wh-n">ד׳</div><div class="wh-d">4</div></div>
+        <div class="wh"><div class="wh-n">ה׳</div><div class="wh-d">5</div></div>
+        <div class="wh"><div class="wh-n">ו׳</div><div class="wh-d">6</div></div>
+        <div class="wh"><div class="wh-n">ש׳</div><div class="wh-d">7</div></div>
+      </div>
+      <div id="sched-rows"></div>
+      <div style="padding:10px 18px;display:flex;gap:14px;border-top:1px solid var(--border);background:var(--p50)" id="sched-legend"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── STUDENTS ── -->
+<div id="page-students" class="page">
+  <div class="topbar">
+    <div><div class="page-title">תלמידות</div></div>
+    <div class="topbar-r">
+      <div class="sw"><i class="ti ti-search" aria-hidden="true"></i><input placeholder="חיפוש..." id="s-q" oninput="filterS(this.value)"></div>
+      <button class="btn btn-primary btn-sm" onclick="go('register',document.querySelector('.nav-btn:nth-child(5)'))"><i class="ti ti-plus" aria-hidden="true"></i> הרשמה</button>
+      <button class="btn btn-sm" onclick="openStudentModal()"><i class="ti ti-user-plus" aria-hidden="true"></i> הוספה מהירה</button>
+    </div>
+  </div>
+  <div class="content" style="padding:0">
+    <table class="dt"><thead><tr><th>שם</th><th>סטודיו</th><th>טלפון</th><th>מנוי</th><th>יתרה</th><th>חיוב</th><th>סטטוס</th><th></th></tr></thead>
+    <tbody id="students-tbody"></tbody></table>
+  </div>
+</div>
+
+<!-- ── TEACHERS ── -->
+<div id="page-teachers" class="page">
+  <div class="topbar">
+    <div><div class="page-title">מסך מורה</div></div>
+    <div class="topbar-r">
+      <select id="teacher-sel" style="font-family:var(--font);font-size:12px;font-weight:600;padding:6px 14px;border:1.5px solid var(--border2);border-radius:99px;background:#fff;color:var(--text);outline:none;cursor:pointer" onchange="renderTeacherScreen()"></select>
+      <button class="btn btn-sm" onclick="openTeacherModal()"><i class="ti ti-plus" aria-hidden="true"></i> מורה חדשה</button>
+    </div>
+  </div>
+  <div class="content" id="teacher-content"></div>
+</div>
+
+<!-- ── REGISTER ── -->
+<div id="page-register" class="page">
+  <div class="topbar"><div class="page-title">הרשמת תלמידה חדשה</div></div>
+  <div class="content" style="max-width:600px">
+    <div class="form-sec">
+      <div class="form-title"><i class="ti ti-user" aria-hidden="true"></i> פרטים אישיים</div>
+      <div class="fgrid">
+        <div><label class="flbl">שם פרטי</label><input class="fin" id="r-first" placeholder="שרה"></div>
+        <div><label class="flbl">שם משפחה</label><input class="fin" id="r-last" placeholder="כהן"></div>
+        <div><label class="flbl">טלפון</label><input class="fin" id="r-phone" placeholder="052-0000000"></div>
+        <div><label class="flbl">אימייל</label><input class="fin" id="r-email" placeholder="sarah@gmail.com"></div>
+        <div><label class="flbl">עיר</label><input class="fin" id="r-city" placeholder="תל אביב"></div>
+        <div><label class="flbl">סטודיו</label><select class="fin" id="r-studio"></select></div>
+      </div>
+    </div>
+    <div class="form-sec">
+      <div class="form-title"><i class="ti ti-id-badge" aria-hidden="true"></i> סוג מנוי</div>
+      <div id="reg-memberships"></div>
+    </div>
+    <div class="form-sec">
+      <div class="form-title"><i class="ti ti-calendar-check" aria-hidden="true"></i> שיעור ראשון</div>
+      <div class="fgrid">
+        <div><label class="flbl">סוג שיעור</label><select class="fin" id="r-classtype"></select></div>
+        <div><label class="flbl">מורה</label><select class="fin" id="r-teacher"></select></div>
+        <div><label class="flbl">תאריך</label><input class="fin" type="date" id="r-date" style="border-radius:12px"></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;padding-bottom:28px">
+      <button class="btn btn-ghost" onclick="go('students',document.querySelector('.nav-btn:nth-child(3)'))">ביטול</button>
+      <button class="btn btn-primary" onclick="submitReg()"><i class="ti ti-user-check" aria-hidden="true"></i> סיום הרשמה</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MEMBERSHIPS ── -->
+<div id="page-memberships" class="page">
+  <div class="topbar"><div class="page-title">סוגי מנויים</div><div class="topbar-r"><button class="btn btn-primary btn-sm" onclick="openMembershipModal()"><i class="ti ti-plus" aria-hidden="true"></i> מנוי חדש</button></div></div>
+  <div class="content" style="padding:0">
+    <table class="dt"><thead><tr><th>שם</th><th>סוג</th><th>מחיר</th><th>כניסות</th><th>תוקף</th><th>פעיל</th><th></th></tr></thead>
+    <tbody id="memberships-tbody"></tbody></table>
+  </div>
+</div>
+
+<!-- ── CLASS TYPES ── -->
+<div id="page-classtypes" class="page">
+  <div class="topbar"><div class="page-title">סוגי שיעורים</div><div class="topbar-r"><button class="btn btn-primary btn-sm" onclick="openClassModal()"><i class="ti ti-plus" aria-hidden="true"></i> שיעור חדש</button></div></div>
+  <div class="content" style="padding:0">
+    <table class="dt"><thead><tr><th>שם</th><th>קטגוריה</th><th>משך</th><th>קיבולת</th><th>מחיר</th><th>פעיל</th><th></th></tr></thead>
+    <tbody id="classtypes-tbody"></tbody></table>
+  </div>
+</div>
+
+</main>
+
+<!-- ═══════════════════════════ MODAL ═══════════════════════════ -->
+<div class="modal-bg" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-inner"></div>
+</div>
+<div class="toast" id="toast-el"></div>
+
+<script>
+// ══════════════════════════════════════
+// DEFAULT DATA
+// ══════════════════════════════════════
+const DEFAULTS = {
+  studios:[
+    {id:1,name:'סטודיו תל אביב',address:'רחוב דיזנגוף 45, תל אביב',phone:'03-1234567',color:'#ED7096',active:true},
+    {id:2,name:'סטודיו הרצליה',address:'שדרות הנשיא 12, הרצליה',phone:'09-7654321',color:'#7B68EE',active:true},
+  ],
+  teachers:[
+    {id:1,first:'מיכל',last:'לוי',phone:'052-1111111',email:'michal@bloom.co.il',studioIds:[1],specialties:['Reformer','Mat','פרטי'],payType:'fixed',payAmount:4200,active:true},
+    {id:2,first:'דנה',last:'כהן',phone:'054-2222222',email:'dana@bloom.co.il',studioIds:[1,2],specialties:['Mat','Chair'],payType:'percent',payAmount:30,active:true},
+    {id:3,first:'רותם',last:'גל',phone:'050-3333333',email:'rotem@bloom.co.il',studioIds:[1],specialties:['Reformer','Cadillac'],payType:'hourly',payAmount:120,active:false},
+  ],
+  students:[
+    {id:1,first:'שרה',last:'מזרחי',phone:'052-1234567',city:'תל אביב',studioId:1,membership:'10 כניסות',balance:3,maxBalance:10,billing:'2025-06-15',status:'paid',debt:0},
+    {id:2,first:'דנה',last:'לוי',phone:'054-9876543',city:'תל אביב',studioId:1,membership:'חודשי',balance:null,maxBalance:null,billing:'2025-06-01',status:'debt',debt:350},
+    {id:3,first:'מיכל',last:'כץ',phone:'050-1112233',city:'תל אביב',studioId:1,membership:'10 כניסות',balance:8,maxBalance:10,billing:'2025-06-20',status:'paid',debt:0},
+    {id:4,first:'רחל',last:'בן דוד',phone:'053-4455667',city:'הרצליה',studioId:2,membership:'חודשי',balance:null,maxBalance:null,billing:'2025-06-10',status:'paid',debt:0},
+    {id:5,first:'אורית',last:'פרץ',phone:'058-7778899',city:'רמת גן',studioId:1,membership:'חודשי',balance:null,maxBalance:null,billing:'2025-05-28',status:'debt',debt:480},
+    {id:6,first:'נועה',last:'שפירא',phone:'052-3334455',city:'חולון',studioId:2,membership:'10 כניסות',balance:1,maxBalance:10,billing:'2025-06-18',status:'paid',debt:0},
+    {id:7,first:'לי',last:'גרין',phone:'054-6667788',city:'פתח תקווה',studioId:1,membership:'שיעור בודד',balance:1,maxBalance:1,billing:'2025-06-03',status:'paid',debt:0},
+    {id:8,first:'הדר',last:'כהן',phone:'050-9990011',city:'תל אביב',studioId:1,membership:'10 כניסות',balance:6,maxBalance:10,billing:'2025-06-25',status:'paid',debt:0},
+    {id:9,first:'ענת',last:'דוד',phone:'052-5556677',city:'הרצליה',studioId:2,membership:'חודשי',balance:null,maxBalance:null,billing:'2025-06-07',status:'pending',debt:0},
+    {id:10,first:'תמר',last:'אביב',phone:'054-2223344',city:'תל אביב',studioId:1,membership:'10 כניסות',balance:9,maxBalance:10,billing:'2025-06-30',status:'paid',debt:0},
+  ],
+  memberships:[
+    {id:1,name:'חבילת 10 כניסות',type:'entries',price:880,entries:10,validDays:90,active:true},
+    {id:2,name:'מנוי חודשי',type:'monthly',price:680,entries:null,validDays:30,active:true},
+    {id:3,name:'חבילת 20 כניסות',type:'entries',price:1600,entries:20,validDays:180,active:true},
+    {id:4,name:'שיעור בודד',type:'single',price:110,entries:1,validDays:30,active:true},
+    {id:5,name:'שיעור פרטי',type:'single',price:220,entries:1,validDays:30,active:true},
+  ],
+  classTypes:[
+    {id:1,name:'Reformer בסיסי',category:'Reformer',duration:55,capacity:6,color:'#4A9068',price:110,active:true},
+    {id:2,name:'Reformer מתקדם',category:'Reformer',duration:55,capacity:6,color:'#2D6A4F',price:120,active:true},
+    {id:3,name:'Mat מתחילות',category:'Mat',duration:50,capacity:10,color:'#3A5FA8',price:90,active:true},
+    {id:4,name:'Mat מתקדמות',category:'Mat',duration:50,capacity:8,color:'#1E3A8A',price:100,active:true},
+    {id:5,name:'Chair קבוצה קטנה',category:'Chair',duration:45,capacity:4,color:'#9C6B28',price:110,active:true},
+    {id:6,name:'שיעור פרטי',category:'פרטי',duration:55,capacity:1,color:'#D44C76',price:220,active:true},
+  ],
+};
+
+// ── DB with localStorage ──
+const DB = {};
+let nextIds = {};
+function loadDB() {
+  Object.keys(DEFAULTS).forEach(k => {
+    const saved = localStorage.getItem('bloom_'+k);
+    DB[k] = saved ? JSON.parse(saved) : [...DEFAULTS[k]];
+    nextIds[k] = Math.max(0,...DB[k].map(r=>r.id)) + 1;
+  });
+}
+function saveDB(k) { localStorage.setItem('bloom_'+k, JSON.stringify(DB[k])); }
+
+// ── Active studio ──
+let activeStudioId = 1;
+
+// ══════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════
+function go(id, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  window.scrollTo(0,0);
+  renderAll();
+}
+
+// ══════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════
+const AV_BG=['#FFE8EE','#EEF2FB','#FBF3E4','#F3E8FF','#EDF6F0','#FBF0E8'];
+const AV_TC=['#A83059','#3A5FA8','#9C6B28','#6B21A8','#4A9068','#9C4A28'];
+function avStyle(s){let h=0;for(let c of s)h=(h*31+c.charCodeAt(0))%AV_BG.length;return`background:${AV_BG[h]};color:${AV_TC[h]}`}
+function initials(f,l){return(f[0]||'')+(l[0]||'')}
+function studioName(id){return DB.studios.find(s=>s.id===id)?.name||'—'}
+function toast(msg){const t=document.getElementById('toast-el');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2300)}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+function openModal(html){document.getElementById('modal-inner').innerHTML=html;document.getElementById('modal').classList.add('open')}
+
+function balanceHtml(s){
+  if(s.membership==='חודשי')return'<span style="font-size:12px;color:var(--text3)">ללא הגבלה</span>';
+  if(s.balance==null)return'—';
+  const p=s.balance/(s.maxBalance||1)*100;
+  const c=p<=20?'var(--err)':p<=40?'var(--warn)':'var(--ok)';
+  return`<div style="display:flex;align-items:center;gap:6px"><div class="bw"><div class="bf" style="width:${p}%;background:${c}"></div></div><span style="font-size:11px;font-weight:700;color:${c}">${s.balance}/${s.maxBalance}</span></div>`;
+}
+function billingHtml(d){
+  if(!d)return'—';
+  const diff=Math.round((new Date(d)-new Date())/864e5);
+  const fmt=new Date(d).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'});
+  if(diff<0)return`<span style="color:var(--err);font-size:12px;font-weight:700">${fmt} (פג)</span>`;
+  if(diff<=7)return`<span style="color:var(--warn);font-size:12px;font-weight:700">${fmt} (${diff}י׳)</span>`;
+  return`<span style="font-size:12px;color:var(--text3)">${fmt}</span>`;
+}
+function statusBadge(s,d){
+  if(s==='paid')return`<span class="badge bg-ok"><i class="ti ti-check" style="font-size:10px"></i> שולם</span>`;
+  if(s==='debt')return`<span class="badge bg-err">חייבת ₪${d}</span>`;
+  return`<span class="badge bg-warn">ממתין</span>`;
+}
+function memberBadge(m){
+  const map={'חודשי':'bg-pink','10 כניסות':'bg-info','20 כניסות':'bg-info','שיעור בודד':'bg-muted','שיעור פרטי':'bg-warn'};
+  return`<span class="badge ${map[m]||'bg-muted'}">${m}</span>`;
+}
+
+// ══════════════════════════════════════
+// STUDIO SWITCHER
+// ══════════════════════════════════════
+function renderDrop() {
+  const drop = document.getElementById('studio-drop');
+  drop.innerHTML = DB.studios.map(s=>`
+    <div class="studio-drop-item ${s.id===activeStudioId?'active':''}" onclick="switchStudio(${s.id},event)">
+      <div class="studio-dot" style="background:${s.color}"></div>
+      ${s.name}
+      ${s.id===activeStudioId?'<i class="ti ti-check" style="margin-right:auto;font-size:12px;color:var(--p500)"></i>':''}
+    </div>`).join('');
+}
+function toggleDrop() {
+  const d=document.getElementById('studio-drop');
+  renderDrop();
+  d.classList.toggle('open');
+}
+function switchStudio(id, e) {
+  e.stopPropagation();
+  activeStudioId=id;
+  const s=DB.studios.find(x=>x.id===id);
+  document.getElementById('sw-cur').textContent=s.name;
+  const cnt=DB.students.filter(x=>x.studioId===id).length;
+  const tcnt=DB.teachers.filter(x=>(x.studioIds||[]).includes(id)).length;
+  document.getElementById('sw-count').textContent=`${tcnt} מורות · ${cnt} תלמידות`;
+  document.getElementById('studio-drop').classList.remove('open');
+  renderAll();
+  toast(`עברת ל: ${s.name}`);
+}
+document.addEventListener('click',e=>{
+  if(!document.getElementById('studio-sw').contains(e.target))
+    document.getElementById('studio-drop').classList.remove('open');
+});
+
+// ══════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════
+const SCHEDULE = {
+  1:[
+    {time:'08:00',name:'Reformer בסיסי',teacher:'מיכל',filled:5,cap:6,color:'#4A9068'},
+    {time:'09:30',name:'Mat מתקדמות',teacher:'דנה',filled:4,cap:8,color:'#9C6B28'},
+    {time:'17:00',name:'Reformer מתקדם',teacher:'רותם',filled:6,cap:6,color:'#D44C76'},
+    {time:'18:30',name:'Chair קבוצה קטנה',teacher:'דנה',filled:1,cap:4,color:'#B03050'},
+  ],
+  2:[
+    {time:'10:00',name:'Mat בסיסי',teacher:'דנה',filled:5,cap:8,color:'#3A5FA8'},
+    {time:'18:00',name:'Reformer בסיסי',teacher:'דנה',filled:4,cap:6,color:'#4A9068'},
+  ],
+};
+function renderDashboard(){
+  const s=DB.studios.find(x=>x.id===activeStudioId);
+  document.getElementById('dash-title').textContent=`דשבורד — ${s?.name||''}`;
+  const sts=DB.students.filter(x=>x.studioId===activeStudioId);
+  const debt=sts.filter(x=>x.status==='debt');
+  const exp=sts.filter(x=>{if(!x.billing)return false;const d=Math.round((new Date(x.billing)-new Date())/864e5);return d>=0&&d<=7});
+  document.getElementById('dash-metrics').innerHTML=`
+    <div class="metric"><div class="mic" style="background:var(--p100);color:var(--p500)"><i class="ti ti-users"></i></div><div class="mval">${sts.length}</div><div class="mlbl">תלמידות פעילות</div></div>
+    <div class="metric"><div class="mic" style="background:var(--ok-bg);color:var(--ok)"><i class="ti ti-credit-card"></i></div><div class="mval">₪${(sts.length*650).toLocaleString()}</div><div class="mlbl">הכנסה משוערת</div></div>
+    <div class="metric"><div class="mic" style="background:var(--warn-bg);color:var(--warn)"><i class="ti ti-clock-exclamation"></i></div><div class="mval">${exp.length}</div><div class="mlbl">מנויים פגים השבוע</div></div>
+    <div class="metric"><div class="mic" style="background:var(--err-bg);color:var(--err)"><i class="ti ti-alert-circle"></i></div><div class="mval">₪${debt.reduce((a,x)=>a+x.debt,0).toLocaleString()}</div><div class="mlbl">חוב פתוח</div><div class="msub c-err">${debt.length} תלמידות</div></div>`;
+
+  const sched=SCHEDULE[activeStudioId]||[];
+  document.getElementById('dash-today').innerHTML=sched.length?sched.map(c=>{
+    const pct=Math.round(c.filled/c.cap*100);
+    const badge=pct>=100?'bg-pink':pct>=70?'bg-ok':pct>=40?'bg-warn':'bg-err';
+    const label=pct>=100?'מלא':pct>=70?'כמעט מלא':pct>=40?'חצי':'כמעט ריק';
+    return`<div class="row"><div style="min-width:40px;font-size:11px;color:var(--text3);font-weight:600">${c.time}</div><div style="flex:1"><div style="font-weight:600;font-size:13px">${c.name}</div><div style="font-size:11px;color:var(--text3)">${c.teacher}</div></div><div style="display:flex;align-items:center;gap:5px"><div class="bw"><div class="bf" style="width:${pct}%;background:${c.color}"></div></div><span style="font-size:11px;color:var(--text3);font-weight:600">${c.filled}/${c.cap}</span></div><span class="badge ${badge}">${label}</span></div>`;
+  }).join(''):'<div style="padding:24px;text-align:center;color:var(--text3);font-size:13px">אין שיעורים מוגדרים לסטודיו זה היום</div>';
+
+  const alerts=[];
+  if(debt.length)alerts.push({ic:'ti-credit-card-off',bg:'var(--err-bg)',cl:'var(--err)',title:`${debt.length} תלמידות לא שילמו`,sub:`₪${debt.reduce((a,x)=>a+x.debt,0).toLocaleString()} · לחץ לצפייה`,action:()=>go('students',document.querySelector('.nav-btn:nth-child(3)'))});
+  if(exp.length)alerts.push({ic:'ti-clock',bg:'var(--warn-bg)',cl:'var(--warn)',title:`${exp.length} מנויים פגים השבוע`,sub:'שקלי לשלוח תזכורות חידוש'});
+  document.getElementById('alert-count').textContent=alerts.length;
+  document.getElementById('dash-alerts').innerHTML=alerts.length?alerts.map(a=>`<div class="al"><div class="al-ic" style="background:${a.bg};color:${a.cl}"><i class="ti ${a.ic}"></i></div><div style="flex:1"><div class="al-title">${a.title}</div><div class="al-sub">${a.sub}</div>${a.action?`<button class="btn btn-sm" style="margin-top:6px" onclick="go('students',document.querySelector('.nav-btn:nth-child(3)'))">צפי ברשימה</button>`:''}</div></div>`).join(''):'<div style="padding:24px;text-align:center;color:var(--ok);font-size:13px"><i class="ti ti-circle-check" style="font-size:20px;display:block;margin-bottom:6px"></i>הכל תקין!</div>';
+
+  const teachers=DB.teachers.filter(t=>(t.studioIds||[]).includes(activeStudioId));
+  document.getElementById('dash-teachers').innerHTML=teachers.map((t,i)=>`
+    <div class="row" style="${i<teachers.length-1?'border-left:1px solid var(--border)':''}">
+      <div style="width:8px;height:8px;border-radius:50%;background:${t.active?'var(--ok)':'var(--border2)'};flex-shrink:0"></div>
+      <div class="av" style="width:34px;height:34px;font-size:12px;${avStyle(t.first+t.last)}">${initials(t.first,t.last)}</div>
+      <div><div style="font-weight:600;font-size:13px">${t.first} ${t.last}</div><div style="font-size:11px;color:var(--text3)">${t.active?'פעילה':'חופשה'}</div></div>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════
+// STUDIOS PAGE
+// ══════════════════════════════════════
+function renderStudios(){
+  document.getElementById('studios-grid').innerHTML=DB.studios.map(s=>{
+    const sc=DB.students.filter(x=>x.studioId===s.id).length;
+    const tc=DB.teachers.filter(t=>(t.studioIds||[]).includes(s.id)).length;
+    return`<div class="studio-card">
+      <div class="studio-color-bar" style="background:${s.color}"></div>
+      <div style="font-size:15px;font-weight:700;letter-spacing:-.2px;margin-bottom:4px">${s.name}</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:14px">${s.address}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+        <div><div class="studio-stat">${tc}</div><div class="studio-stat-lbl">מורות</div></div>
+        <div><div class="studio-stat">${sc}</div><div class="studio-stat-lbl">תלמידות</div></div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-sm" onclick="switchStudio(${s.id},{stopPropagation:()=>{}}); go('dashboard',document.querySelector('.nav-btn:nth-child(1)'))">עבור לסטודיו</button>
+        <button class="btn btn-sm" onclick="editStudio(${s.id})"><i class="ti ti-edit"></i></button>
+        <button class="btn btn-sm btn-danger" onclick="deleteStudio(${s.id})"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Teacher assignment
+  document.getElementById('teacher-assign').innerHTML=`
+    <div style="padding:14px 20px;font-size:12px;color:var(--text3);border-bottom:1px solid var(--border);font-weight:600">שייכי מורה לסטודיו</div>
+    ${DB.teachers.map(t=>`
+      <div class="row">
+        <div class="av" style="width:32px;height:32px;font-size:11px;${avStyle(t.first+t.last)}">${initials(t.first,t.last)}</div>
+        <div style="flex:1"><div style="font-weight:600;font-size:13px">${t.first} ${t.last}</div><div style="font-size:11px;color:var(--text3)">${(t.specialties||[]).join(' · ')}</div></div>
+        <div style="display:flex;gap:6px">
+          ${DB.studios.map(s=>`
+            <label style="display:flex;align-items:center;gap:4px;font-size:12px;cursor:pointer;color:${(t.studioIds||[]).includes(s.id)?'var(--p600)':'var(--text3)'}">
+              <input type="checkbox" ${(t.studioIds||[]).includes(s.id)?'checked':''} onchange="toggleTeacherStudio(${t.id},${s.id},this.checked)" style="accent-color:var(--p500)">
+              ${s.name.replace('סטודיו ','').substring(0,6)}
+            </label>`).join('')}
+        </div>
+      </div>`).join('')}`;
+}
+function toggleTeacherStudio(tid,sid,on){
+  const t=DB.teachers.find(x=>x.id===tid);
+  if(!t.studioIds)t.studioIds=[];
+  if(on){if(!t.studioIds.includes(sid))t.studioIds.push(sid)}
+  else t.studioIds=t.studioIds.filter(x=>x!==sid);
+  saveDB('teachers');
+  toast(`עדכון שיוך מורה ✓`);
+  renderStudios();
+}
+function openStudioModal(id){
+  const r=id?DB.studios.find(x=>x.id===id):null;
+  openModal(`<div class="modal-title"><i class="ti ti-building"></i>${id?'עריכת':'סטודיו חדש'}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="grid-column:1/-1"><label class="flbl">שם הסטודיו</label><input class="fin" id="ms-name" value="${r?.name||''}"></div>
+      <div style="grid-column:1/-1"><label class="flbl">כתובת</label><input class="fin" id="ms-addr" value="${r?.address||''}"></div>
+      <div><label class="flbl">טלפון</label><input class="fin" id="ms-phone" value="${r?.phone||''}"></div>
+      <div><label class="flbl">צבע</label><input type="color" id="ms-color" value="${r?.color||'#ED7096'}" style="width:100%;height:38px;border:1.5px solid var(--border2);border-radius:99px;cursor:pointer;padding:4px 8px;background:var(--p50)"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal()">ביטול</button>
+      <button class="btn btn-primary" onclick="saveStudio(${id||'null'})"><i class="ti ti-check"></i> שמור</button>
+    </div>`);
+}
+function editStudio(id){openStudioModal(id)}
+function saveStudio(id){
+  const name=document.getElementById('ms-name').value.trim();
+  if(!name){toast('נא למלא שם');return}
+  const data={name,address:document.getElementById('ms-addr').value.trim(),phone:document.getElementById('ms-phone').value.trim(),color:document.getElementById('ms-color').value,active:true};
+  if(id){const i=DB.studios.findIndex(x=>x.id===id);DB.studios[i]={...DB.studios[i],...data}}
+  else{data.id=nextIds.studios++;DB.studios.push(data)}
+  saveDB('studios');closeModal();renderAll();toast('סטודיו נשמר ✓');
+}
+function deleteStudio(id){
+  if(!confirm('למחוק את הסטודיו?'))return;
+  DB.studios=DB.studios.filter(x=>x.id!==id);
+  saveDB('studios');if(activeStudioId===id&&DB.studios.length)activeStudioId=DB.studios[0].id;
+  renderAll();toast('סטודיו נמחק');
+}
+
+// ══════════════════════════════════════
+// SCHEDULE
+// ══════════════════════════════════════
+function renderSchedule(){
+  const sched=SCHEDULE[activeStudioId]||[];
+  const TIMES=['08:00','09:30','11:00','17:00','18:30'];
+  const DAYS=[0,1,2,3,4,5];
+  const s=DB.studios.find(x=>x.id===activeStudioId);
+  document.getElementById('sched-sub').textContent=`2–7 ביוני 2025 · ${s?.name||''}`;
+  document.getElementById('sched-rows').innerHTML=TIMES.map(t=>`
+    <div class="wk-row">
+      <div class="wt">${t}</div>
+      ${DAYS.map(d=>{
+        const todayClass=sched.filter(e=>e.time===t);
+        const ev=d===1&&todayClass.length?todayClass[0]:null;
+        return`<div class="wc">${ev?`<div class="ev" style="background:${ev.color}20;border-color:${ev.color}" onclick="toast('${ev.name} · ${ev.teacher} · ${ev.filled}/${ev.cap}')"><div class="ev-n">${ev.name}</div><div class="ev-m">${ev.teacher} · ${ev.filled}/${ev.cap}</div></div>`:(d===0&&t==='08:00'&&activeStudioId===1?`<div class="ev" style="background:#EDF6F020;border-color:#4A9068"><div class="ev-n">Reformer בסיסי</div><div class="ev-m">מיכל · 5/6</div></div>`:'')}</div>`;
+      }).join('')}
+    </div>`).join('');
+  const classColors=[...new Set(DB.classTypes.filter(x=>x.active).map(x=>({name:x.category,color:x.color})).map(JSON.stringify))].map(JSON.parse);
+  const seen=new Set();
+  document.getElementById('sched-legend').innerHTML=classColors.filter(x=>{if(seen.has(x.name))return false;seen.add(x.name);return true}).map(x=>`<div style="display:flex;align-items:center;gap:5px"><div style="width:10px;height:10px;border-radius:2px;background:${x.color}20;border-right:2px solid ${x.color}"></div><span style="font-size:10px;color:var(--text3);font-weight:600">${x.name}</span></div>`).join('');
+}
+
+// ══════════════════════════════════════
+// STUDENTS
+// ══════════════════════════════════════
+function renderStudents(q=''){
+  const sts=DB.students.filter(s=>!q||[s.first,s.last,s.phone,s.city].some(v=>(v||'').includes(q)));
+  document.getElementById('students-tbody').innerHTML=sts.map(s=>`
+    <tr><td><div class="c" style="display:flex;align-items:center;gap:9px">
+      <div class="av" style="width:30px;height:30px;font-size:11px;${avStyle(s.first+s.last)}">${initials(s.first,s.last)}</div>
+      <span style="font-weight:600">${s.first} ${s.last}</span></div></td>
+    <td><div class="c"><span class="badge" style="background:${DB.studios.find(x=>x.id===s.studioId)?.color||'#ccc'}22;color:${DB.studios.find(x=>x.id===s.studioId)?.color||'#888'}">${studioName(s.studioId).replace('סטודיו ','')}</span></div></td>
+    <td><div class="c" style="color:var(--text3);font-size:12px">${s.phone||'—'}</div></td>
+    <td><div class="c">${memberBadge(s.membership)}</div></td>
+    <td><div class="c">${balanceHtml(s)}</div></td>
+    <td><div class="c">${billingHtml(s.billing)}</div></td>
+    <td><div class="c">${statusBadge(s.status,s.debt)}</div></td>
+    <td><div class="c" style="display:flex;gap:5px">
+      <button class="btn btn-sm" onclick="toast('פרופיל ${s.first} ${s.last}')">פרופיל</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteStudent(${s.id})"><i class="ti ti-trash"></i></button>
+    </div></div></td></tr>`).join('');
+}
+function filterS(q){renderStudents(q)}
+function deleteStudent(id){
+  const s=DB.students.find(x=>x.id===id);
+  if(!confirm(`למחוק את ${s.first} ${s.last}?`))return;
+  DB.students=DB.students.filter(x=>x.id!==id);
+  saveDB('students');renderStudents();updateBadges();toast('תלמידה נמחקה');
+}
+function openStudentModal(){
+  openModal(`<div class="modal-title"><i class="ti ti-user-plus"></i> תלמידה חדשה</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div><label class="flbl">שם פרטי</label><input class="fin" id="ns-first"></div>
+      <div><label class="flbl">שם משפחה</label><input class="fin" id="ns-last"></div>
+      <div><label class="flbl">טלפון</label><input class="fin" id="ns-phone"></div>
+      <div><label class="flbl">עיר</label><input class="fin" id="ns-city"></div>
+      <div><label class="flbl">סטודיו</label><select class="fin" id="ns-studio">${DB.studios.map(s=>`<option value="${s.id}" ${s.id===activeStudioId?'selected':''}>${s.name}</option>`).join('')}</select></div>
+      <div><label class="flbl">מנוי</label><select class="fin" id="ns-mem">${DB.memberships.filter(m=>m.active).map(m=>`<option>${m.name}</option>`).join('')}</select></div>
+      <div><label class="flbl">תאריך חיוב</label><input class="fin" type="date" id="ns-billing" style="border-radius:12px"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal()">ביטול</button>
+      <button class="btn btn-primary" onclick="saveStudent()"><i class="ti ti-check"></i> שמור</button>
+    </div>`);
+}
+function saveStudent(){
+  const first=document.getElementById('ns-first').value.trim();
+  const last=document.getElementById('ns-last').value.trim();
+  if(!first||!last){toast('נא למלא שם');return}
+  const mem=document.getElementById('ns-mem').value;
+  const mDef=DB.memberships.find(m=>m.name===mem);
+  DB.students.push({id:nextIds.students++,first,last,phone:document.getElementById('ns-phone').value,city:document.getElementById('ns-city').value,studioId:Number(document.getElementById('ns-studio').value),membership:mem,balance:mDef?.entries||null,maxBalance:mDef?.entries||null,billing:document.getElementById('ns-billing').value,status:'paid',debt:0});
+  saveDB('students');closeModal();renderStudents();updateBadges();toast(`${first} ${last} נוספה ✓`);
+}
+
+// ══════════════════════════════════════
+// TEACHERS
+// ══════════════════════════════════════
+function renderTeacherScreen(){
+  const sel=document.getElementById('teacher-sel');
+  if(!sel)return;
+  const teachers=DB.teachers;
+  sel.innerHTML=teachers.map(t=>`<option value="${t.id}">${t.first} ${t.last}</option>`).join('');
+  const t=teachers.find(x=>x.id===Number(sel.value))||teachers[0];
+  if(!t)return;
+  const myStudents=DB.students.filter(s=>(t.studioIds||[]).includes(s.studioId)).slice(0,5);
+  document.getElementById('teacher-content').innerHTML=`
+    <div class="card" style="margin-bottom:14px">
+      <div class="t-hero">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <div class="av" style="width:52px;height:52px;font-size:16px;font-weight:700;${avStyle(t.first+t.last)}">${initials(t.first,t.last)}</div>
+          <div><div style="font-size:17px;font-weight:700;letter-spacing:-.3px">${t.first} ${t.last}</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:2px">${(t.specialties||[]).join(' · ')}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px">${(t.studioIds||[]).map(id=>studioName(id)).join(' | ')}</div></div>
+          <div style="margin-right:auto;display:flex;gap:8px;flex-wrap:wrap">
+            <div class="stat-p"><div class="sp-val">12</div><div class="sp-lbl">שיעורים השבוע</div></div>
+            <div class="stat-p"><div class="sp-val">${t.payType==='fixed'?`₪${t.payAmount.toLocaleString()}`:t.payType==='percent'?`${t.payAmount}%`:`₪${t.payAmount}/ש'`}</div><div class="sp-lbl">תגמול</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="g2">
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="ti ti-calendar-today"></i> שיעורים היום</div></div>
+        ${(SCHEDULE[activeStudioId]||[]).map(c=>`<div class="row">
+          <div style="background:var(--p100);border-radius:99px;padding:3px 10px;font-size:11px;color:var(--p600);font-weight:700;min-width:46px;text-align:center">${c.time}</div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:600">${c.name}</div><div style="font-size:11px;color:var(--text3)">${c.filled}/${c.cap} רשומות</div></div>
+          <button class="btn btn-sm" onclick="toast('נוכחות נרשמה ✓')"><i class="ti ti-check"></i> נוכחות</button>
+        </div>`).join('')||'<div style="padding:20px;text-align:center;color:var(--text3);font-size:13px">אין שיעורים היום</div>'}
+      </div>
+      <div class="card">
+        <div class="card-hd"><div class="card-title"><i class="ti ti-users"></i> תלמידות בסטודיו</div></div>
+        ${myStudents.map(s=>`<div class="row"><div class="av" style="width:30px;height:30px;font-size:11px;${avStyle(s.first+s.last)}">${initials(s.first,s.last)}</div><div style="flex:1"><div style="font-size:13px;font-weight:600">${s.first} ${s.last}</div><div style="font-size:11px;color:var(--text3)">${s.membership}</div></div>${s.balance!==null&&s.balance<=2?`<span class="badge bg-warn">${s.balance} נותרו</span>`:''}</div>`).join('')}
+      </div>
+    </div>`;
+}
+function openTeacherModal(){
+  openModal(`<div class="modal-title"><i class="ti ti-school"></i> מורה חדשה</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div><label class="flbl">שם פרטי</label><input class="fin" id="nt-first"></div>
+      <div><label class="flbl">שם משפחה</label><input class="fin" id="nt-last"></div>
+      <div><label class="flbl">טלפון</label><input class="fin" id="nt-phone"></div>
+      <div><label class="flbl">אימייל</label><input class="fin" id="nt-email"></div>
+      <div style="grid-column:1/-1"><label class="flbl">התמחויות (מופרד בפסיקים)</label><input class="fin" id="nt-spec" placeholder="Reformer, Mat, פרטי"></div>
+      <div><label class="flbl">סטודיואים</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${DB.studios.map(s=>`<label style="display:flex;align-items:center;gap:5px;font-size:12px;cursor:pointer"><input type="checkbox" value="${s.id}" name="nt-studio" style="accent-color:var(--p500)"> ${s.name.replace('סטודיו ','')}</label>`).join('')}</div></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal()">ביטול</button>
+      <button class="btn btn-primary" onclick="saveTeacher()"><i class="ti ti-check"></i> שמור</button>
+    </div>`);
+}
+function saveTeacher(){
+  const first=document.getElementById('nt-first').value.trim();
+  const last=document.getElementById('nt-last').value.trim();
+  if(!first||!last){toast('נא למלא שם');return}
+  const studios=[...document.querySelectorAll('input[name=nt-studio]:checked')].map(x=>Number(x.value));
+  DB.teachers.push({id:nextIds.teachers++,first,last,phone:document.getElementById('nt-phone').value,email:document.getElementById('nt-email').value,studioIds:studios,specialties:document.getElementById('nt-spec').value.split(',').map(s=>s.trim()).filter(Boolean),payType:'fixed',payAmount:0,active:true});
+  saveDB('teachers');closeModal();renderAll();toast(`${first} ${last} נוספה ✓`);
+}
+
+// ══════════════════════════════════════
+// MEMBERSHIPS & CLASS TYPES
+// ══════════════════════════════════════
+function renderMemberships(){
+  document.getElementById('memberships-tbody').innerHTML=DB.memberships.map(m=>`
+    <tr><td><div class="c" style="font-weight:600">${m.name}</div></td>
+    <td><div class="c"><span class="badge bg-muted">${{entries:'כניסות',monthly:'חודשי',single:'בודד'}[m.type]||m.type}</span></div></td>
+    <td><div class="c" style="font-weight:700">₪${m.price.toLocaleString()}</div></td>
+    <td><div class="c" style="color:var(--text2)">${m.entries??'ללא הגבלה'}</div></td>
+    <td><div class="c" style="color:var(--text2)">${m.validDays} ימים</div></td>
+    <td><div class="c"><label class="tog"><input type="checkbox" ${m.active?'checked':''} onchange="toggleM('memberships',${m.id},this.checked)"><span class="tog-sl"></span></label></div></td>
+    <td><div class="c" style="display:flex;gap:5px">
+      <button class="btn btn-sm btn-danger" onclick="deleteM('memberships',${m.id})"><i class="ti ti-trash"></i></button>
+    </div></div></td></tr>`).join('');
+}
+function renderClassTypes(){
+  document.getElementById('classtypes-tbody').innerHTML=DB.classTypes.map(c=>`
+    <tr><td><div class="c" style="display:flex;align-items:center;gap:8px"><div style="width:10px;height:10px;border-radius:3px;background:${c.color};flex-shrink:0"></div><span style="font-weight:600">${c.name}</span></div></td>
+    <td><div class="c"><span class="badge bg-muted">${c.category}</span></div></td>
+    <td><div class="c" style="color:var(--text2)">${c.duration} דק׳</div></td>
+    <td><div class="c" style="color:var(--text2)">${c.capacity}</div></td>
+    <td><div class="c" style="font-weight:700">₪${c.price}</div></td>
+    <td><div class="c"><label class="tog"><input type="checkbox" ${c.active?'checked':''} onchange="toggleM('classTypes',${c.id},this.checked)"><span class="tog-sl"></span></label></div></td>
+    <td><div class="c"><button class="btn btn-sm btn-danger" onclick="deleteM('classTypes',${c.id})"><i class="ti ti-trash"></i></button></div></td></tr>`).join('');
+}
+function toggleM(k,id,v){const r=DB[k].find(x=>x.id===id);if(r){r.active=v;saveDB(k);toast(v?'הופעל':'הושבת')}}
+function deleteM(k,id){if(!confirm('למחוק?'))return;DB[k]=DB[k].filter(x=>x.id!==id);saveDB(k);renderAll();toast('נמחק')}
+
+function openMembershipModal(){
+  openModal(`<div class="modal-title"><i class="ti ti-id-badge"></i> מנוי חדש</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="grid-column:1/-1"><label class="flbl">שם המנוי</label><input class="fin" id="nm-name"></div>
+      <div><label class="flbl">סוג</label><select class="fin" id="nm-type"><option value="entries">חבילת כניסות</option><option value="monthly">חודשי</option><option value="single">בודד</option></select></div>
+      <div><label class="flbl">מחיר (₪)</label><input class="fin" type="number" id="nm-price" min="0"></div>
+      <div><label class="flbl">כניסות (0=ללא הגבלה)</label><input class="fin" type="number" id="nm-entries" min="0" value="10"></div>
+      <div><label class="flbl">תוקף (ימים)</label><input class="fin" type="number" id="nm-days" min="1" value="90"></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">ביטול</button><button class="btn btn-primary" onclick="saveMembership()"><i class="ti ti-check"></i> שמור</button></div>`);
+}
+function saveMembership(){
+  const name=document.getElementById('nm-name').value.trim();
+  if(!name){toast('נא למלא שם');return}
+  DB.memberships.push({id:nextIds.memberships++,name,type:document.getElementById('nm-type').value,price:Number(document.getElementById('nm-price').value)||0,entries:Number(document.getElementById('nm-entries').value)||null,validDays:Number(document.getElementById('nm-days').value)||30,active:true});
+  saveDB('memberships');closeModal();renderMemberships();updateBadges();toast('מנוי נוסף ✓');
+}
+function openClassModal(){
+  const COLORS=['#4A9068','#3A5FA8','#9C6B28','#D44C76','#6B21A8','#B03050'];
+  openModal(`<div class="modal-title"><i class="ti ti-yoga"></i> סוג שיעור חדש</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div style="grid-column:1/-1"><label class="flbl">שם השיעור</label><input class="fin" id="nc-name"></div>
+      <div><label class="flbl">קטגוריה</label><select class="fin" id="nc-cat"><option>Reformer</option><option>Mat</option><option>Chair</option><option>Cadillac</option><option>פרטי</option></select></div>
+      <div><label class="flbl">משך (דק׳)</label><input class="fin" type="number" id="nc-dur" value="55"></div>
+      <div><label class="flbl">קיבולת</label><input class="fin" type="number" id="nc-cap" value="6"></div>
+      <div><label class="flbl">מחיר (₪)</label><input class="fin" type="number" id="nc-price" value="100"></div>
+      <div style="grid-column:1/-1"><label class="flbl">צבע</label><div style="display:flex;gap:8px;margin-top:4px">${COLORS.map(c=>`<div onclick="selClr('${c}')" id="clr-${c.replace('#','')}" style="width:26px;height:26px;border-radius:50%;background:${c};cursor:pointer;border:2px solid transparent;transition:all .15s"></div>`).join('')}</div></div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">ביטול</button><button class="btn btn-primary" onclick="saveClass()"><i class="ti ti-check"></i> שמור</button></div>`);
+  selClr('#4A9068');
+}
+let selColor='#4A9068';
+function selClr(c){selColor=c;document.querySelectorAll('[id^=clr-]').forEach(el=>el.style.borderColor='transparent');const el=document.getElementById('clr-'+c.replace('#',''));if(el)el.style.borderColor=c;}
+function saveClass(){
+  const name=document.getElementById('nc-name').value.trim();
+  if(!name){toast('נא למלא שם');return}
+  DB.classTypes.push({id:nextIds.classTypes++,name,category:document.getElementById('nc-cat').value,duration:Number(document.getElementById('nc-dur').value)||55,capacity:Number(document.getElementById('nc-cap').value)||6,price:Number(document.getElementById('nc-price').value)||0,color:selColor,active:true});
+  saveDB('classTypes');closeModal();renderClassTypes();updateBadges();toast('שיעור נוסף ✓');
+}
+
+// ══════════════════════════════════════
+// REGISTER
+// ══════════════════════════════════════
+function renderRegister(){
+  document.getElementById('r-studio').innerHTML=DB.studios.map(s=>`<option value="${s.id}" ${s.id===activeStudioId?'selected':''}>${s.name}</option>`).join('');
+  document.getElementById('r-classtype').innerHTML=DB.classTypes.filter(c=>c.active).map(c=>`<option>${c.name}</option>`).join('');
+  document.getElementById('r-teacher').innerHTML=DB.teachers.filter(t=>t.active).map(t=>`<option>${t.first} ${t.last}</option>`).join('');
+  document.getElementById('r-date').value=new Date().toISOString().split('T')[0];
+  const mems=DB.memberships.filter(m=>m.active);
+  document.getElementById('reg-memberships').innerHTML=mems.map((m,i)=>`
+    <div class="mem-opt ${i===0?'sel':''}" onclick="pickMem(this)">
+      <div class="mrad"></div>
+      <div style="flex:1"><div style="font-weight:600;font-size:13px">${m.name}</div><div style="font-size:11px;color:var(--text3);margin-top:2px">₪${m.price.toLocaleString()}${m.entries?` · ${m.entries} כניסות`:''}</div></div>
+      ${i===0?'<span class="badge bg-pink">הכי פופולרי</span>':''}
+    </div>`).join('');
+}
+function pickMem(el){document.querySelectorAll('.mem-opt').forEach(o=>o.classList.remove('sel'));el.classList.add('sel')}
+function submitReg(){
+  const first=document.getElementById('r-first')?.value.trim();
+  const last=document.getElementById('r-last')?.value.trim();
+  if(!first||!last){toast('נא למלא שם');return}
+  const mem=document.querySelector('.mem-opt.sel');
+  const memName=mem?mem.querySelector('div>div').textContent:'';
+  const mDef=DB.memberships.find(m=>m.name===memName);
+  DB.students.push({id:nextIds.students++,first,last,phone:document.getElementById('r-phone')?.value||'',city:document.getElementById('r-city')?.value||'',studioId:Number(document.getElementById('r-studio')?.value||activeStudioId),membership:memName,balance:mDef?.entries||null,maxBalance:mDef?.entries||null,billing:new Date(Date.now()+30*864e5).toISOString().split('T')[0],status:'paid',debt:0});
+  saveDB('students');updateBadges();
+  toast(`${first} ${last} נרשמה בהצלחה ✓`);
+  setTimeout(()=>go('students',document.querySelector('.nav-btn:nth-child(3)')),600);
+}
+
+// ══════════════════════════════════════
+// BADGES & RENDER ALL
+// ══════════════════════════════════════
+function updateBadges(){
+  document.getElementById('nb-students').textContent=DB.students.filter(s=>s.status==='debt').length||'';
+  document.getElementById('nb-teachers').textContent=DB.teachers.length;
+  document.getElementById('nb-studios').textContent=DB.studios.length;
+  document.getElementById('nb-memberships').textContent=DB.memberships.length;
+  document.getElementById('nb-classes').textContent=DB.classTypes.length;
+}
+function renderAll(){
+  renderDashboard();
+  renderStudios();
+  renderSchedule();
+  renderStudents(document.getElementById('s-q')?.value||'');
+  renderTeacherScreen();
+  renderMemberships();
+  renderClassTypes();
+  renderRegister();
+  updateBadges();
+}
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+loadDB();
+renderAll();
+</script>
+</body>
+</html>
